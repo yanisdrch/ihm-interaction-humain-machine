@@ -14,3 +14,6 @@ class Dictionnaire:
     def print_words(self):
         for word in self.words:
             print(f"Word: {word}")
+
+    def items(self):
+        return self.words.items()

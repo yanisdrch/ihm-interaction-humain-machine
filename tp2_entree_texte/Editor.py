@@ -14,7 +14,7 @@ class Editor(QWidget):
         self.lineEdit = QLineEdit()
         self.keyboardWidget = KeyboardWidget()
 
-        self.dictionnaire = Dictionnaire('mots.txt', self.keyboardWidget, 25)
+        # self.dictionnaire = Dictionnaire('mots.txt', self.keyboardWidget, 25)
 
         # self.dictionnaire.print_words()
 
@@ -24,4 +24,7 @@ class Editor(QWidget):
         self.setLayout(self.layout)
 
         self.keyboardWidget.newLetter.connect(self.lineEdit.insert)
+        self.keyboardWidget.newword.connect(self.addWord)
 
+    def addWord(self, word):
+        self.textEdit.insertPlainText(word + " ")

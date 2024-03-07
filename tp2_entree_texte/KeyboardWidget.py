@@ -10,7 +10,8 @@ from PyQt5.QtCore import QPoint
 from Mot import Mot
 from Dictionnaire import Dictionnaire
 import time
-from Reconnaisseur import resample
+from Reconnaisseur import *
+import MatchFinder
 
 class KeyboardWidget(QWidget):
 
@@ -24,6 +25,12 @@ class KeyboardWidget(QWidget):
         self.last_stroke = []
         self.mouse_pressed = False
         self.visual_stroke = []
+        self.dictionnaire = Dictionnaire('mots.txt', self, 25)
+        self.match_finders = [] 
+        self.sample_rate = 30
+        self.sample_rate_it = 0
+        newLetter = pyqtSignal(str)
+        newWord = pyqtSignal(str)
         
 
     def loadLayout(self):
@@ -53,10 +60,13 @@ class KeyboardWidget(QWidget):
 
     def mouseMoveEvent(self, event):
         if self.mouse_pressed:
-            self.last_stroke.append(event.pos())
-            self.visual_stroke.append(event.pos())  # Add the current point to the visual stroke
+            # Si self.sample_rate_it est un multiple de self.sample_rate, on ajoute le point à la trace
+            if self.sample_rate_it % self.sample_rate == 0:
+                self.last_stroke.append(event.pos())
+                self.visual_stroke.append(event.pos())  # Add the current point to the visual stroke
+            self.sample_rate_it += 1
         self.update()  # Redraw the widget regardless of whether the mouse button is pressed
-
+        
     def mouseReleaseEvent(self, event):
         self.mouse_pressed = False
         release_time = time.time()  # Record the time when mouse is released
@@ -70,10 +80,20 @@ class KeyboardWidget(QWidget):
 
         else:
             print("Stroke finished:", self.last_stroke)
-            # Here you can do something with the stroke
+            print("Nombre de points dans la dernière stroke:", len(self.last_stroke))
+            best_match = find_best_match(self.last_stroke, self.dictionnaire)
+            print("Best match:", best_match)
+            
 
-        self.visual_stroke = []  # Clear the visual stroke
-        self.update()  # Redraw the widget
+        self.visual_stroke = []
+        self.update()
+    
+    def handleMatchFinderFinished(self):
+        sender = self.sender()
+        self.match_finders.remove(sender)
+
+    def handleMatchFound(self, best_match):
+        print("Best match:", best_match)
 
     def paintEvent(self, event):
         painter = QPainter(self)

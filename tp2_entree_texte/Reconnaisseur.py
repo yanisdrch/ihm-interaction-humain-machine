@@ -1,13 +1,15 @@
 import math
 import numpy as np
 from PyQt5.QtCore import QPoint
+from fastdtw import fastdtw
+from scipy.spatial.distance import euclidean
 
 def interpolate(a: QPoint, b: QPoint, d: int) -> QPoint:
     ab = math.sqrt((a.x() - b.x())**2 + (a.y() - b.y())**2)
     ratio = d / ab
     x = ratio * b.x() + (1 - ratio) * a.x()
     y = ratio * b.y() + (1 - ratio) * a.y()
-    return QPoint(int(x), int(y)) 
+    return QPoint(int(x), int(y))
 
 def resample(stroke: list, d: int) -> list:
     if not stroke:
@@ -21,6 +23,7 @@ def resample(stroke: list, d: int) -> list:
             i += 1
     return resampled
 
+"""
 def dtw_distance(s: np.ndarray, t: np.ndarray) -> float:
     n, m = len(s), len(t)
     DTW = np.full((n+1, m+1), np.inf)
@@ -32,6 +35,15 @@ def dtw_distance(s: np.ndarray, t: np.ndarray) -> float:
             DTW[i, j] = cost + min(DTW[i-1, j], DTW[i, j-1], DTW[i-1, j-1])
 
     return DTW[n, m]
+"""
+
+
+def dtw_distance(s: list, t: list) -> float:
+    # Convert lists of QPoint objects to numpy arrays
+    s = np.array([[point.x(), point.y()] for point in s])
+    t = np.array([[point.x(), point.y()] for point in t])
+    distance, _ = fastdtw(s, t, dist=euclidean)
+    return distance
 
 def find_best_match(user_gesture: np.ndarray, dictionary: dict) -> str:
     best_word = None

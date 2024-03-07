@@ -1,7 +1,11 @@
-from PyQt5.QtCore import QRect
+from PyQt5.QtCore import QRect, pyqtSignal, QObject
+from PyQt5.QtGui import QMouseEvent
 
-class Key:
+class Key(QObject):
+    clicked = pyqtSignal()
+
     def __init__(self, x, y, width, height, symbol):
+        super().__init__()
         self.x = x
         self.y = y
         self.width = width
@@ -10,5 +14,4 @@ class Key:
         self.rect = QRect(x, y, width, height)
     
     def isOver(self, pos):
-        is_over = self.rect.contains(pos)
-        return is_over
+        return self.rect.contains(pos)
