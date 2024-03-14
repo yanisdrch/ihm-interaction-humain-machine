@@ -39,20 +39,20 @@ def dtw_distance(s: np.ndarray, t: np.ndarray) -> float:
 
 
 def dtw_distance(s: list, t: list) -> float:
-    # Convert lists of QPoint objects to numpy arrays
     s = np.array([[point.x(), point.y()] for point in s])
     t = np.array([[point.x(), point.y()] for point in t])
     distance, _ = fastdtw(s, t, dist=euclidean)
     return distance
 
-def find_best_match(user_gesture: np.ndarray, dictionary: dict) -> str:
-    best_word = None
-    best_distance = np.inf
+def find_best_match(user_gesture: np.ndarray, dictionary: dict, starting_letter) -> list:
+    matches = []
 
     for word, stroke in dictionary.items():
+        if not word.startswith(starting_letter):
+            continue
         distance = dtw_distance(user_gesture, stroke)
-        if distance < best_distance:
-            best_distance = distance
-            best_word = word
+        matches.append((distance, word))
 
-    return best_word
+    matches.sort()
+
+    return [word for distance, word in matches[:3]]

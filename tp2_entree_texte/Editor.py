@@ -24,7 +24,7 @@ class Editor(QWidget):
         self.setLayout(self.layout)
 
         self.keyboardWidget.newLetter.connect(self.lineEdit.insert)
-        self.keyboardWidget.newword.connect(self.addWord)
+        # self.keyboardWidget.newword.connect(self.addWord)
 
     def addWord(self, word):
         self.textEdit.insertPlainText(word + " ")
