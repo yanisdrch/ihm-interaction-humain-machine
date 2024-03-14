@@ -21,7 +21,7 @@ class KeyboardWidget(QWidget):
     def __init__(self):
         super().__init__()
 
-        self.distance = 70
+        self.distance = 120
 
         self.setMouseTracking(True)
         self.loadLayout()
@@ -87,11 +87,13 @@ class KeyboardWidget(QWidget):
             # Add all points to last_stroke without resampling
             self.last_stroke.append(event.pos())
             self.visual_stroke.append(event.pos())
-            self.update()
+        self.update()
+
         
     def mouseReleaseEvent(self, event):
         self.mouse_pressed = False
         release_time = time.time() 
+
 
         if release_time - self.press_time < 0.2:  
             for key in self.keys:
@@ -107,7 +109,6 @@ class KeyboardWidget(QWidget):
                 self.reco = best_matches
                 for match in best_matches:
                     print("Best match:", match)
-            
 
         self.visual_stroke = []
         self.update()
@@ -136,14 +137,10 @@ class KeyboardWidget(QWidget):
                 painter.setFont(QFont('Arial', 10))
                 painter.drawText(key.rect, Qt.AlignCenter, key.symbol)
 
-            painter.setPen(QPen(QColor(0, 0, 0, 127), 3)) 
+            painter.setPen(QPen(QColor(0, 0, 0, 127), 6, Qt.SolidLine, Qt.RoundCap)) 
             for i in range(1, len(self.visual_stroke)):
                 painter.drawLine(self.visual_stroke[i - 1], self.visual_stroke[i]) 
 
-            resampled_trace = resample(self.visual_stroke, 25)  
-            for point in resampled_trace:
-                painter.drawPoint(point) 
-                
             # Draw word recommendations
             painter.setFont(QFont('Arial', 12))
             painter.setPen(QPen(Qt.black, 1))
@@ -151,6 +148,7 @@ class KeyboardWidget(QWidget):
                 word_width = self.width() // len(self.reco)
                 for i, word in enumerate(self.reco):
                     painter.drawText(i * word_width, 20, word)  # Draw words at the top of the keyboard
+
     def wordToStroke(self, word: str, d: int) -> list:
         stroke = []
         for char in word:
