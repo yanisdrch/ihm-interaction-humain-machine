@@ -11,4 +11,4 @@ class MatchFinder(QThread):
 
     def run(self):
         best_match = find_best_match(self.user_stroke, self.dictionary)
-        self.matchFound.emit(best_match)
+        self.matchFound.emit(best_match) 
