@@ -19,13 +19,16 @@ class KeyboardWidget(QWidget):
 
     def __init__(self):
         super().__init__()
+
+        self.distance = 25
+
         self.setMouseTracking(True)
         self.loadLayout()
         self.trace = []
         self.last_stroke = []
         self.mouse_pressed = False
         self.visual_stroke = []
-        self.dictionnaire = Dictionnaire('mots.txt', self, 25)
+        self.dictionnaire = Dictionnaire('mots.txt', self, self.distance)
         self.match_finders = [] 
         self.sample_rate = 20
         self.sample_rate_it = 0
@@ -68,12 +71,10 @@ class KeyboardWidget(QWidget):
                 
     def mouseMoveEvent(self, event):
         if self.mouse_pressed:
-            
-            if self.sample_rate_it % self.sample_rate == 0:
-                self.last_stroke.append(event.pos())
-            self.visual_stroke.append(event.pos())  
-            self.sample_rate_it += 1
-        self.update()  
+            # Add all points to last_stroke without resampling
+            self.last_stroke.append(event.pos())
+            self.visual_stroke.append(event.pos())
+            self.update()
         
     def mouseReleaseEvent(self, event):
         self.mouse_pressed = False
@@ -86,6 +87,7 @@ class KeyboardWidget(QWidget):
                     break
 
         else:
+            self.last_stroke = resample(self.last_stroke, self.distance)
             print("Stroke finished:", self.last_stroke)
             print("Nombre de points dans la dernière stroke:", len(self.last_stroke))
             best_matches = find_best_match(self.last_stroke, self.dictionnaire, self.starting_letter)
@@ -123,7 +125,7 @@ class KeyboardWidget(QWidget):
         painter.setPen(QPen(QColor(0, 0, 0, 127), 3)) 
         for i in range(1, len(self.visual_stroke)):
             painter.drawLine(self.visual_stroke[i - 1], self.visual_stroke[i]) 
-                    
+
         resampled_trace = resample(self.visual_stroke, 25)  
         for point in resampled_trace:
             painter.drawPoint(point)   
