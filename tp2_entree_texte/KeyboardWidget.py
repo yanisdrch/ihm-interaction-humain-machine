@@ -7,20 +7,21 @@ from PyQt5.QtCore import pyqtSignal
 from PyQt5.QtGui import QColor
 from PyQt5.QtGui import QCursor
 from PyQt5.QtCore import QPoint
-from Mot import Mot
 from Dictionnaire import Dictionnaire
 import time
 from Reconnaisseur import *
-import MatchFinder
+from PyQt5.QtCore import QRect
 
 class KeyboardWidget(QWidget):
 
     newLetter = pyqtSignal(str)
+    newWord = pyqtSignal(str)  # New signal for word selection
+
 
     def __init__(self):
         super().__init__()
 
-        self.distance = 25
+        self.distance = 70
 
         self.setMouseTracking(True)
         self.loadLayout()
@@ -30,11 +31,12 @@ class KeyboardWidget(QWidget):
         self.visual_stroke = []
         self.dictionnaire = Dictionnaire('mots.txt', self, self.distance)
         self.match_finders = [] 
-        self.sample_rate = 20
-        self.sample_rate_it = 0
+        #self.sample_rate = 20
+        #self.sample_rate_it = 0
         self.starting_letter = None
         newLetter = pyqtSignal(str)
         newWord = pyqtSignal(str)
+        self.reco = []
         
 
     def loadLayout(self):
@@ -68,6 +70,17 @@ class KeyboardWidget(QWidget):
                 break
             else:
                 self.starting_letter = None
+        
+        # Check if a recommended word was clicked
+        if len(self.reco) > 0:
+            word_width = self.width() // len(self.reco)
+            for i, word in enumerate(self.reco):
+                word_rect = QRect(i * word_width, 0, word_width, 20)
+                if word_rect.contains(event.pos()):
+                    self.newWord.emit(word)  # Emit newWord signal
+                    self.reco = []  # Clear the recommendations
+                    break
+
                 
     def mouseMoveEvent(self, event):
         if self.mouse_pressed:
@@ -84,15 +97,16 @@ class KeyboardWidget(QWidget):
             for key in self.keys:
                 if key.isOver(event.pos()):
                     self.newLetter.emit(key.symbol)
-                    break
 
         else:
             self.last_stroke = resample(self.last_stroke, self.distance)
             print("Stroke finished:", self.last_stroke)
             print("Nombre de points dans la dernière stroke:", len(self.last_stroke))
-            best_matches = find_best_match(self.last_stroke, self.dictionnaire, self.starting_letter)
-            for match in best_matches:
-                print("Best match:", match)
+            if self.starting_letter is not None:
+                best_matches = find_best_match(self.last_stroke, self.dictionnaire, self.starting_letter)
+                self.reco = best_matches
+                for match in best_matches:
+                    print("Best match:", match)
             
 
         self.visual_stroke = []
@@ -106,30 +120,37 @@ class KeyboardWidget(QWidget):
         print("Best match:", best_match)
 
     def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setPen(QPen(Qt.black, 1))
+        with QPainter(self) as painter:
+            painter.setPen(QPen(Qt.black, 1))
 
-        mouse_pos = self.mapFromGlobal(QCursor.pos()) 
-        mouse_pos = QPoint(round(mouse_pos.x()), round(mouse_pos.y())) 
+            mouse_pos = self.mapFromGlobal(QCursor.pos()) 
+            mouse_pos = QPoint(round(mouse_pos.x()), round(mouse_pos.y())) 
 
-        for key in self.keys:
-            if key.isOver(mouse_pos):
-                painter.setBrush(QColor(200, 200, 200))
-            else:
-                painter.setBrush(QColor(255, 255, 255))
+            for key in self.keys:
+                if key.isOver(mouse_pos):
+                    painter.setBrush(QColor(200, 200, 200))
+                else:
+                    painter.setBrush(QColor(255, 255, 255))
 
-            painter.drawRect(key.rect)
-            painter.setFont(QFont('Arial', 10))
-            painter.drawText(key.rect, Qt.AlignCenter, key.symbol)
+                painter.drawRect(key.rect)
+                painter.setFont(QFont('Arial', 10))
+                painter.drawText(key.rect, Qt.AlignCenter, key.symbol)
 
-        painter.setPen(QPen(QColor(0, 0, 0, 127), 3)) 
-        for i in range(1, len(self.visual_stroke)):
-            painter.drawLine(self.visual_stroke[i - 1], self.visual_stroke[i]) 
+            painter.setPen(QPen(QColor(0, 0, 0, 127), 3)) 
+            for i in range(1, len(self.visual_stroke)):
+                painter.drawLine(self.visual_stroke[i - 1], self.visual_stroke[i]) 
 
-        resampled_trace = resample(self.visual_stroke, 25)  
-        for point in resampled_trace:
-            painter.drawPoint(point)   
-
+            resampled_trace = resample(self.visual_stroke, 25)  
+            for point in resampled_trace:
+                painter.drawPoint(point) 
+                
+            # Draw word recommendations
+            painter.setFont(QFont('Arial', 12))
+            painter.setPen(QPen(Qt.black, 1))
+            if len(self.reco) > 0:  # Check if self.reco is not empty
+                word_width = self.width() // len(self.reco)
+                for i, word in enumerate(self.reco):
+                    painter.drawText(i * word_width, 20, word)  # Draw words at the top of the keyboard
     def wordToStroke(self, word: str, d: int) -> list:
         stroke = []
         for char in word:

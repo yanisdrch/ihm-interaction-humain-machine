@@ -3,6 +3,8 @@ import numpy as np
 from PyQt5.QtCore import QPoint
 from fastdtw import fastdtw
 from scipy.spatial.distance import euclidean
+from numba import jit
+
 
 def interpolate(a: QPoint, b: QPoint, d: int) -> QPoint:
     ab = math.sqrt((a.x() - b.x())**2 + (a.y() - b.y())**2)
@@ -37,22 +39,22 @@ def dtw_distance(s: np.ndarray, t: np.ndarray) -> float:
     return DTW[n, m]
 """
 
-
 def dtw_distance(s: list, t: list) -> float:
-    s = np.array([[point.x(), point.y()] for point in s])
-    t = np.array([[point.x(), point.y()] for point in t])
+    s = np.array(s)
+    t = np.array(t)
     distance, _ = fastdtw(s, t, dist=euclidean)
     return distance
 
-def find_best_match(user_gesture: np.ndarray, dictionary: dict, starting_letter) -> list:
+
+def find_best_match(user_gesture: list, dictionnaire, starting_letter) -> list:
+    user_gesture = [(point.x(), point.y()) for point in user_gesture]
     matches = []
 
-    for word, stroke in dictionary.items():
-        if not word.startswith(starting_letter):
-            continue
+    for word, stroke in dictionnaire.items_starting_with(starting_letter):
+        stroke = [(point.x(), point.y()) for point in stroke]
         distance = dtw_distance(user_gesture, stroke)
         matches.append((distance, word))
 
     matches.sort()
 
-    return [word for distance, word in matches[:3]]
+    return [word for distance, word in matches[:4]]
