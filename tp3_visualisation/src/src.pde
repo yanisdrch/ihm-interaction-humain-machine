@@ -16,6 +16,9 @@ int minAltitude, maxAltitude;
 int xColumn = 1;
 int yColumn = 2;
 
+City highlightedCity = null;
+
+
 void setup() {
   size(800,800);
   readData();
@@ -29,22 +32,23 @@ Arrays.sort(cities, Comparator.comparing(City::getPopulation));
 void draw(){
   background(255);
   drawCities();
+  println("c'est ici : " + cities[36549]);
 }
 
 void readData() {
   lines = loadStrings("villes.tsv");
-  parseInfo(lines[0]); // Lire la ligne d'en-tête pour les données précalculées
+  parseInfo(lines[0]);
   cities = new City[totalCount];
   
   float minDensity = Float.MAX_VALUE;
   float maxDensity = Float.MIN_VALUE;
-  float minDiameter = 5; // Taille minimale de la marque
-  float maxDiameter = 20; // Taille maximale de la marque
+  float minDiameter = 5; 
+  float maxDiameter = 20; 
   float minPopulation = Float.MAX_VALUE;
   float maxPopulation = Float.MIN_VALUE;
-  color minColor = color(200, 200, 255); // Bleu clair pour la population minimale
-  color maxColor = color(255, 0, 0); // Rouge pour la population maximale
-
+  color minColor = color(200, 200, 255); // Bleu clair 
+  color maxColor = color(255, 0, 0); // Rouge
+  
   for (int i = 2 ; i < lines.length ; ++i) {
     String[] columns = split(lines[i], '\t');
     int postalcode = int(columns[0]);
@@ -54,7 +58,6 @@ void readData() {
     float population = float(columns[5]);
     cities[i-2] = new City(postalcode, name, x, y, population);
     
-    // Mise à jour des bornes pour chaque ville
     minDensity = min(minDensity, cities[i-2].density);
     maxDensity = max(maxDensity, cities[i-2].density);
     minPopulation = min(minPopulation, population);
@@ -77,11 +80,10 @@ void readData() {
 void drawCities() {
   for (City city : cities) {
     if (city.getPopulation() > minPopulationToDisplay) {
-      city.draw(); // Afficher seulement les villes dont la population dépasse le seuil
+      city.draw();
     }
   }
   
-  // Afficher le texte en haut de la fenêtre
   fill(0);
   text("Afficher les populations supérieures à " + minPopulationToDisplay, 10, 20);
 }
@@ -104,24 +106,42 @@ void parseInfo(String line) {
 }
 
 void keyPressed() {
-  // Touche flèche haut pour augmenter le seuil
+ 
   if (keyCode == UP) {
-    minPopulationToDisplay *= 2; // Multiplier le seuil par 2
+    minPopulationToDisplay *= 2; 
   }
-  // Touche flèche bas pour diminuer le seuil
   else if (keyCode == DOWN) {
-    minPopulationToDisplay /= 2; // Diviser le seuil par 2
+    minPopulationToDisplay /= 2; 
   }
   
-  // Redessiner l'écran avec le nouveau seuil
+  
   redraw();
 }
 
 
-void mouseMoved() { // Mettre à jour la ville mise en évidence
-for (City city : cities) { city.highlighted = false; // Réinitialiser la mise en évidence de toutes les villes
-if (city.contains(mouseX, mouseY)) { city.highlighted = true; // Mettre en évidence la ville sous le curseur
-} } redraw(); // Redessiner avec les mises en évidence mises à jour
+void mouseMoved() {
+  highlightedCity = null;
+  int maxPopulation = -1;
+
+  for (City city : cities) {
+    if (city.contains(mouseX, mouseY) && city.population > maxPopulation) {
+      highlightedCity = city;
+      maxPopulation = (int) city.population;
+    }
+  }
+
+  for (City city : cities) {
+    city.highlighted = (city == highlightedCity);
+  }
+
+  redraw(); 
 }
 
 City pick(int px, int py) { for (int i = cities.length - 1; i >= 0; i--) { if (cities[i].contains(px, py)) { return cities[i]; } } return null; }
+
+void mouseClicked() {
+  if (highlightedCity != null) {
+    highlightedCity.selected = !highlightedCity.selected;
+  }
+  redraw(); // Redraw with updated selections
+}
