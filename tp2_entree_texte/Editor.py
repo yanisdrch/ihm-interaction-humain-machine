@@ -8,6 +8,8 @@ class Editor(QWidget):
         super().__init__()
 
         self.initUI()
+        self.keyboardWidget.newWord.connect(self.handleWordSelection)
+
 
     def initUI(self):
         self.layout = QVBoxLayout()
@@ -24,7 +26,11 @@ class Editor(QWidget):
         self.setLayout(self.layout)
 
         self.keyboardWidget.newLetter.connect(self.lineEdit.insert)
-        self.keyboardWidget.newword.connect(self.addWord)
+        # self.keyboardWidget.newword.connect(self.addWord)
 
     def addWord(self, word):
         self.textEdit.insertPlainText(word + " ")
+
+    def handleWordSelection(self, word):
+        # Enter the selected word in the QLineEdit
+        self.lineEdit.setText(self.lineEdit.text() + word + ' ')
