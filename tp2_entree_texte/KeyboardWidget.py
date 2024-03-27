@@ -102,13 +102,9 @@ class KeyboardWidget(QWidget):
 
         else:
             self.last_stroke = resample(self.last_stroke, self.distance)
-            print("Stroke finished:", self.last_stroke)
-            print("Nombre de points dans la dernière stroke:", len(self.last_stroke))
             if self.starting_letter is not None:
                 best_matches = find_best_match(self.last_stroke, self.dictionnaire, self.starting_letter)
                 self.reco = best_matches
-                for match in best_matches:
-                    print("Best match:", match)
 
         self.visual_stroke = []
         self.update()
