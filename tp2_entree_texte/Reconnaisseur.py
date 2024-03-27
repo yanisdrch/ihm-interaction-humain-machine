@@ -25,20 +25,6 @@ def resample(stroke: list, d: int) -> list:
             i += 1
     return resampled
 
-"""
-def dtw_distance(s: np.ndarray, t: np.ndarray) -> float:
-    n, m = len(s), len(t)
-    DTW = np.full((n+1, m+1), np.inf)
-    DTW[0, 0] = 0
-
-    for i in range(1, n+1):
-        for j in range(1, m+1):
-            cost = np.linalg.norm(s[i-1] - t[j-1])
-            DTW[i, j] = cost + min(DTW[i-1, j], DTW[i, j-1], DTW[i-1, j-1])
-
-    return DTW[n, m]
-"""
-
 def dtw_distance(s: list, t: list) -> float:
     s = np.array(s)
     t = np.array(t)

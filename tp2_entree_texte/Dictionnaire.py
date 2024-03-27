@@ -5,13 +5,13 @@ from collections import defaultdict
 
 class Dictionnaire:
     def __init__(self, filename: str, keyboardWidget, d: int):
-        self.words = defaultdict(dict)  # Initialize as a dictionary of dictionaries
+        self.words = defaultdict(dict) 
         with open(filename, 'r') as f:
             for line in f:
                 word = line.strip()
-                stroke = keyboardWidget.wordToStroke(word, d)  # Calculate stroke for word
-                first_letter = word[0] if word else ''  # Get the first letter of the word
-                self.words[first_letter][word] = stroke  # Add word and stroke to dictionary
+                stroke = keyboardWidget.wordToStroke(word, d) 
+                first_letter = word[0] if word else '' 
+                self.words[first_letter][word] = stroke 
 
     def print_words(self):
         for first_letter in self.words:

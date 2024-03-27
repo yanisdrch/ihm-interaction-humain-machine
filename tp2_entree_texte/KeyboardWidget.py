@@ -141,13 +141,12 @@ class KeyboardWidget(QWidget):
             for i in range(1, len(self.visual_stroke)):
                 painter.drawLine(self.visual_stroke[i - 1], self.visual_stroke[i]) 
 
-            # Draw word recommendations
             painter.setFont(QFont('Arial', 12))
             painter.setPen(QPen(Qt.black, 1))
-            if len(self.reco) > 0:  # Check if self.reco is not empty
+            if len(self.reco) > 0:
                 word_width = self.width() // len(self.reco)
                 for i, word in enumerate(self.reco):
-                    painter.drawText(i * word_width, 20, word)  # Draw words at the top of the keyboard
+                    painter.drawText(i * word_width, 20, word)
 
     def wordToStroke(self, word: str, d: int) -> list:
         stroke = []
