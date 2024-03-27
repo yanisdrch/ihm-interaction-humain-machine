@@ -14,6 +14,18 @@ Le fichier d'analyse des logs se situe à l'adresse suivante depuis la racine du
 
 Ce répertoire contient également l'analyse au format html (avec tous les graphes générées) : `analyze.html`
 
-# TP2
+# TP2 - Entrée de texte
 
-_En cours..._ 
+## But du TP
+
+Implémentation d'un prototype simplifié de technique d'interaction d'entrée de texte gestuel.
+
+## Comment le lancer
+
+Placez-vous dans le répertoire `tp2_entree_texte` et lancez la commande : 
+        
+    python3 main.py 
+
+La version de python dépend de votre configuration, sur mon PC personnel je lance la commande avec `python` au lieu de `python3`.
+
+
