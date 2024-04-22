@@ -1,7 +1,16 @@
 import java.util.Comparator;
 import java.util.Arrays;
+import controlP5.*;
+
+ControlP5 cp5;
+color[] colors = {color(255, 0, 0), color(0, 255, 0), color(0, 0, 255)};
+String[] descriptions = {"Population élevée", "Population moyenne", "Population faible"};
+
 
 int minPopulationToDisplay = 10000;
+
+int minPopulationValue = 10000;
+int maxPopulationValue = 1000000; // Valeur maximale par défaut
 
 String[] lines;
 City[] cities;
@@ -23,6 +32,22 @@ void setup() {
   size(800,800);
   readData();
   sortCitiesBySize();
+    cp5 = new ControlP5(this);
+  
+  // Création du slider pour la population minimale
+  cp5.addSlider("minPopulationValue")
+     .setPosition(10, height - 60)
+     .setRange(0, 50000) // Plage de valeurs pour la population minimale
+     .setNumberOfTickMarks(51) // 51 marques de graduation pour la plage de 0 à 100 000
+     .setSize(200, 20)
+     .setValue(minPopulationValue);
+  
+  // Création du slider pour la population maximale
+  //cp5.addSlider("maxPopulationValue")
+   //  .setPosition(10, height - 30)
+   //  .setRange(0, 1000000) // Plage de valeurs pour la population maximale
+   //  .setSize(200, 20)
+//  .setValue(maxPopulationValue);
 }
 
 void sortCitiesBySize() {
@@ -33,6 +58,15 @@ void draw(){
   background(255);
   drawCities();
   println("c'est ici : " + cities[36549]);
+    fill(0);
+  text("Population minimale : " + minPopulationValue, 58, height - 80); // Décalage vers le haut
+    //text("Population maximale: " + maxPopulationValue, 10, height - 50); // Décalage vers le haut
+     // for (int i = 0; i < colors.length; i++) {
+    //fill(colors[i]);
+    //rect(width - 200, 20 + i * 30, 20, 20); // Draw a small rectangle with the color
+    //fill(0);
+    //text(descriptions[i], width - 170, 35 + i * 30); // Draw the description next to the rectangle
+  //}
 }
 
 void readData() {
@@ -85,8 +119,21 @@ void drawCities() {
   }
   
   fill(0);
-  text("Afficher les populations supérieures à " + minPopulationToDisplay, 10, 20);
+//text("Afficher les populations supérieures à " + minPopulationToDisplay, 10 + textWidth("Afficher les populations supérieures à "), 20);
+  // Affichage de la légende de la palette de couleurs
+  int legendX = 10;
+  int legendY = 20;
+  int legendWidth = 20;
+  int legendHeight = 200;
+  int colorStep = legendHeight / 10;
+  
+
 }
+
+//color mapColor(float populationThreshold) {
+ // float normalizedPopulation = map(populationThreshold, minPopulationToDisplay, maxPopulationValue, 0, 1);
+ // return lerpColor(color(200, 200, 255), color(255, 0, 0), normalizedPopulation);
+//}
 
 
 void parseInfo(String line) {
@@ -144,4 +191,24 @@ void mouseClicked() {
     highlightedCity.selected = !highlightedCity.selected;
   }
   redraw(); // Redraw with updated selections
+}
+
+// Fonction appelée lors du changement de valeur du slider de population minimale
+void controlEvent(ControlEvent theEvent) {
+  if (theEvent.isFrom("minPopulationValue")) {
+    minPopulationValue = (int) theEvent.getValue(); // Mise à jour de la valeur de population minimale
+    updateMinPopulationToDisplay(); // Mise à jour de minPopulationToDisplay
+    redraw(); // Redessiner la carte
+  }
+  
+  if (theEvent.isFrom("maxPopulationValue")) {
+    maxPopulationValue = (int) theEvent.getValue(); // Mise à jour de la valeur de population maximale
+    updateMinPopulationToDisplay(); // Mise à jour de minPopulationToDisplay
+    redraw(); // Redessiner la carte
+  }
+}
+
+// Fonction pour mettre à jour minPopulationToDisplay en fonction des valeurs des sliders
+void updateMinPopulationToDisplay() {
+  minPopulationToDisplay = minPopulationValue; // Utiliser la valeur de population minimale comme valeur de minPopulationToDisplay
 }

@@ -41,7 +41,7 @@ boolean contains(int px, int py) {
     return dist(centerX, centerY, px, py) <= radius + 1;
   }
   void draw() {
-    float diameter = map(density, minDensity, maxDensity, minDiameter, maxDiameter);
+  float diameter = pow(map(density, minDensity, maxDensity, minDiameter, maxDiameter), 1.5);
     color cityColor = mapColor(population);
 
     fill(cityColor);
