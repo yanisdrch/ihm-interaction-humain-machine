@@ -102,13 +102,9 @@ class KeyboardWidget(QWidget):
 
         else:
             self.last_stroke = resample(self.last_stroke, self.distance)
-            print("Stroke finished:", self.last_stroke)
-            print("Nombre de points dans la dernière stroke:", len(self.last_stroke))
             if self.starting_letter is not None:
                 best_matches = find_best_match(self.last_stroke, self.dictionnaire, self.starting_letter)
                 self.reco = best_matches
-                for match in best_matches:
-                    print("Best match:", match)
 
         self.visual_stroke = []
         self.update()
@@ -141,13 +137,12 @@ class KeyboardWidget(QWidget):
             for i in range(1, len(self.visual_stroke)):
                 painter.drawLine(self.visual_stroke[i - 1], self.visual_stroke[i]) 
 
-            # Draw word recommendations
             painter.setFont(QFont('Arial', 12))
             painter.setPen(QPen(Qt.black, 1))
-            if len(self.reco) > 0:  # Check if self.reco is not empty
+            if len(self.reco) > 0:
                 word_width = self.width() // len(self.reco)
                 for i, word in enumerate(self.reco):
-                    painter.drawText(i * word_width, 20, word)  # Draw words at the top of the keyboard
+                    painter.drawText(i * word_width, 20, word)
 
     def wordToStroke(self, word: str, d: int) -> list:
         stroke = []
